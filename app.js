@@ -12,6 +12,7 @@ import {
 } from './core.js';
 
 const PRESETS = [
+  ['Pine', '#0f3d33', '#2f7d5b', 135],
   ['Indigo', '#6366f1', '#ec4899', 135],
   ['Ocean', '#0ea5e9', '#2563eb', 135],
   ['Mint', '#34d399', '#0f766e', 140],
@@ -23,15 +24,14 @@ const PRESETS = [
   ['Slate', '#334155', '#0f172a', 135],
   ['Lemon', '#facc15', '#84cc16', 130],
   ['Rose', '#fb7185', '#e11d48', 140],
-  ['Mono', '#e5e7eb', '#9ca3af', 135],
 ];
 
 const state = {
   image: null,
   imageWidth: 1280,
   imageHeight: 800,
-  colorStart: '#6366f1',
-  colorEnd: '#ec4899',
+  colorStart: '#0f3d33',
+  colorEnd: '#2f7d5b',
   angle: 135,
   pattern: 'none',
   backgroundImage: null,
@@ -449,7 +449,7 @@ function makeSampleImage() {
     const x = 342 + index * 116;
     const y = 660 - height;
     roundedRect(ctx, x, y, 58, height, 8);
-    ctx.fillStyle = index === 5 ? '#4f46e5' : '#c7d2fe';
+    ctx.fillStyle = index === 5 ? '#1d6f4e' : '#c3d9cb';
     ctx.fill();
   });
 

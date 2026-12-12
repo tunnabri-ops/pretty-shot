@@ -3,155 +3,188 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Turn plain screenshots into polished images with gradient or photo backgrounds, a headline, padding, rounded corners and shadows. Free, private and entirely in your browser.">
-  <title>Pretty Shot — Screenshot Beautifier</title>
+  <title>Pretty Shot — make screenshots look finished</title>
+  <meta name="description" content="Drop in a screenshot, put it on a gradient or photo background with padding, rounded corners and a shadow, then download a PNG. Free, no sign-up, and nothing is uploaded.">
+  <meta name="theme-color" content="#191917">
+  <link rel="canonical" href="https://tunnabri-ops.github.io/pretty-shot/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Pretty Shot">
+  <meta property="og:title" content="Pretty Shot — make screenshots look finished">
+  <meta property="og:description" content="Gradient or photo backgrounds, a headline, padding and shadow for your screenshots. Runs entirely in the browser; images never leave your device.">
+  <meta property="og:url" content="https://tunnabri-ops.github.io/pretty-shot/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Pretty Shot — make screenshots look finished">
+  <meta name="twitter:description" content="Gradient or photo backgrounds, a headline, padding and shadow for your screenshots. Free and private — nothing is uploaded.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23191917'/%3E%3Crect x='13' y='18' width='38' height='28' rx='5' fill='none' stroke='%23f5f3ee' stroke-width='4'/%3E%3Ccircle cx='23' cy='27' r='3' fill='%232f7d5b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="./" aria-label="Pretty Shot home">
-      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect width="64" height="64" rx="14" fill="#191917"/>
+        <rect x="13" y="18" width="38" height="28" rx="5" fill="none" stroke="#f5f3ee" stroke-width="4"/>
+        <circle cx="23" cy="27" r="3.5" fill="#2f7d5b"/>
+      </svg>
       <span>Pretty Shot</span>
     </a>
-    <p>Screenshots, ready to share.</p>
-    <a class="repo-link" href="https://github.com/tunnabri-ops/pretty-shot">GitHub</a>
+    <p class="tagline">Make screenshots look finished.</p>
+    <nav class="topbar-links">
+      <span class="topbar-note">Free · No sign-up</span>
+      <a class="repo-link" href="https://github.com/tunnabri-ops/pretty-shot">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
   </header>
 
   <main class="layout">
     <aside class="panel" aria-label="Image controls">
-      <section class="control-group">
-        <div class="group-heading">
-          <h2>Image</h2>
-          <button class="text-button" id="sampleButton" type="button">Use sample</button>
-        </div>
-        <label class="upload-box" id="uploadBox" for="fileInput">
-          <strong>Drop a screenshot here</strong>
-          <span>or click to browse · paste with Ctrl+V</span>
-        </label>
-        <input id="fileInput" type="file" accept="image/*" hidden>
-        <p class="file-name" id="fileName">Sample screenshot</p>
-      </section>
-
-      <section class="control-group">
-        <h2>Background</h2>
-        <div class="swatches" id="swatches" aria-label="Gradient presets"></div>
-
-        <div class="color-row">
-          <label>
-            <span>Start</span>
-            <input id="colorStart" type="color" value="#6366f1">
+      <div class="panel-scroll">
+        <section class="control-group">
+          <div class="group-heading">
+            <h2>Image</h2>
+            <button class="text-button" id="sampleButton" type="button">Use sample</button>
+          </div>
+          <label class="upload-box" id="uploadBox" for="fileInput">
+            <svg class="upload-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 16V5m0 0-4 4m4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M4 16.5v2A1.5 1.5 0 0 0 5.5 20h13A1.5 1.5 0 0 0 20 18.5v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <strong>Drop a screenshot</strong>
+            <span>or browse files — paste works too (<kbd>Ctrl</kbd>+<kbd>V</kbd>)</span>
           </label>
-          <label>
-            <span>End</span>
-            <input id="colorEnd" type="color" value="#ec4899">
+          <input id="fileInput" type="file" accept="image/*" hidden>
+          <p class="file-name" id="fileName">Sample screenshot</p>
+        </section>
+
+        <section class="control-group">
+          <h2>Background</h2>
+          <div class="swatches" id="swatches" aria-label="Gradient presets"></div>
+
+          <div class="color-row">
+            <label>
+              <span>Start</span>
+              <input id="colorStart" type="color" value="#0f3d33">
+            </label>
+            <label>
+              <span>End</span>
+              <input id="colorEnd" type="color" value="#2f7d5b">
+            </label>
+            <label class="angle-field">
+              <span>Angle <output id="angleValue">135°</output></span>
+              <input id="angle" type="range" min="0" max="360" value="135">
+            </label>
+          </div>
+
+          <label class="select-row">
+            <span>Pattern</span>
+            <select id="pattern">
+              <option value="none">None</option>
+              <option value="dots">Dots</option>
+              <option value="grid">Grid</option>
+              <option value="lines">Diagonal lines</option>
+            </select>
           </label>
-          <label class="angle-field">
-            <span>Angle <output id="angleValue">135°</output></span>
-            <input id="angle" type="range" min="0" max="360" value="135">
+
+          <div class="bg-image-row">
+            <label class="secondary-button file-button" for="bgFileInput">Use my own photo</label>
+            <input id="bgFileInput" type="file" accept="image/*" hidden>
+            <button class="text-button" id="bgRemoveButton" type="button" hidden>Remove</button>
+          </div>
+          <p class="file-name" id="bgFileName" hidden></p>
+          <label class="slider-row">
+            <span>Photo blur <output id="bgBlurValue">0px</output></span>
+            <input id="bgBlur" type="range" min="0" max="40" value="0" disabled>
           </label>
-        </div>
-
-        <label class="select-row">
-          <span>Pattern</span>
-          <select id="pattern">
-            <option value="none">None</option>
-            <option value="dots">Dots</option>
-            <option value="grid">Grid</option>
-            <option value="lines">Diagonal lines</option>
-          </select>
-        </label>
-
-        <div class="bg-image-row">
-          <label class="secondary-button file-button" for="bgFileInput">Use my own background image</label>
-          <input id="bgFileInput" type="file" accept="image/*" hidden>
-          <button class="text-button" id="bgRemoveButton" type="button" hidden>Remove</button>
-        </div>
-        <p class="file-name" id="bgFileName" hidden></p>
-        <label class="slider-row">
-          <span>Background blur <output id="bgBlurValue">0px</output></span>
-          <input id="bgBlur" type="range" min="0" max="40" value="0" disabled>
-        </label>
-        <label class="slider-row">
-          <span>Background darken <output id="bgDarkenValue">0%</output></span>
-          <input id="bgDarken" type="range" min="0" max="85" value="0" disabled>
-        </label>
-      </section>
-
-      <section class="control-group">
-        <h2>Headline text</h2>
-        <label class="text-field">
-          <span>Text</span>
-          <textarea id="titleText" rows="2" placeholder="Add a headline above or below the screenshot"></textarea>
-        </label>
-        <div class="segmented cols-2" id="titlePositionButtons" role="group" aria-label="Text position">
-          <button type="button" data-position="above" class="active">Above</button>
-          <button type="button" data-position="below">Below</button>
-        </div>
-        <div class="segmented cols-3" id="titleAlignButtons" role="group" aria-label="Text alignment">
-          <button type="button" data-align="left">Left</button>
-          <button type="button" data-align="center" class="active">Center</button>
-          <button type="button" data-align="right">Right</button>
-        </div>
-        <div class="color-row text-style-row">
-          <label>
-            <span>Color</span>
-            <input id="titleColor" type="color" value="#ffffff">
+          <label class="slider-row">
+            <span>Photo darken <output id="bgDarkenValue">0%</output></span>
+            <input id="bgDarken" type="range" min="0" max="85" value="0" disabled>
           </label>
-          <label class="angle-field">
-            <span>Size <output id="titleSizeValue">56px</output></span>
-            <input id="titleSize" type="range" min="24" max="120" value="56">
+        </section>
+
+        <section class="control-group">
+          <h2>Headline</h2>
+          <label class="text-field">
+            <span>Text</span>
+            <textarea id="titleText" rows="2" placeholder="e.g. We just shipped dark mode"></textarea>
           </label>
-        </div>
-      </section>
+          <div class="field-row">
+            <span class="field-label" id="titlePositionLabel">Position</span>
+            <div class="segmented cols-2" id="titlePositionButtons" role="group" aria-labelledby="titlePositionLabel">
+              <button type="button" data-position="above" class="active">Above</button>
+              <button type="button" data-position="below">Below</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <span class="field-label" id="titleAlignLabel">Align</span>
+            <div class="segmented cols-3" id="titleAlignButtons" role="group" aria-labelledby="titleAlignLabel">
+              <button type="button" data-align="left">Left</button>
+              <button type="button" data-align="center" class="active">Center</button>
+              <button type="button" data-align="right">Right</button>
+            </div>
+          </div>
+          <div class="color-row text-style-row">
+            <label>
+              <span>Color</span>
+              <input id="titleColor" type="color" value="#ffffff">
+            </label>
+            <label class="angle-field">
+              <span>Size <output id="titleSizeValue">56px</output></span>
+              <input id="titleSize" type="range" min="24" max="120" value="56">
+            </label>
+          </div>
+        </section>
 
-      <section class="control-group">
-        <h2>Frame</h2>
-        <label class="slider-row">
-          <span>Padding <output id="paddingValue">96px</output></span>
-          <input id="padding" type="range" min="0" max="240" value="96">
-        </label>
-        <label class="slider-row">
-          <span>Corner radius <output id="radiusValue">24px</output></span>
-          <input id="radius" type="range" min="0" max="72" value="24">
-        </label>
-        <label class="slider-row">
-          <span>Shadow <output id="shadowValue">45%</output></span>
-          <input id="shadow" type="range" min="0" max="100" value="45">
-        </label>
-
-        <div class="toggle-row">
-          <label class="switch-label" for="browserFrame">
-            <input id="browserFrame" type="checkbox">
-            <span class="switch" aria-hidden="true"></span>
-            Browser frame
+        <section class="control-group">
+          <h2>Frame</h2>
+          <label class="slider-row">
+            <span>Padding <output id="paddingValue">96px</output></span>
+            <input id="padding" type="range" min="0" max="240" value="96">
           </label>
-          <select id="frameTheme" aria-label="Browser frame theme" disabled>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </div>
-      </section>
+          <label class="slider-row">
+            <span>Corner radius <output id="radiusValue">24px</output></span>
+            <input id="radius" type="range" min="0" max="72" value="24">
+          </label>
+          <label class="slider-row">
+            <span>Shadow <output id="shadowValue">45%</output></span>
+            <input id="shadow" type="range" min="0" max="100" value="45">
+          </label>
 
-      <section class="control-group">
-        <h2>Size</h2>
-        <div class="segmented aspect-grid" id="aspectButtons" role="group" aria-label="Aspect ratio">
-          <button type="button" data-aspect="auto" class="active">Auto</button>
-          <button type="button" data-aspect="16:9">16:9</button>
-          <button type="button" data-aspect="1:1">1:1</button>
-          <button type="button" data-aspect="4:5">4:5</button>
-          <button type="button" data-aspect="twitter">Twitter / X</button>
-          <button type="button" data-aspect="og">Open Graph</button>
-        </div>
-        <p class="dimensions" id="dimensions">—</p>
-      </section>
+          <div class="toggle-row">
+            <label class="switch-label" for="browserFrame">
+              <input id="browserFrame" type="checkbox">
+              <span class="switch" aria-hidden="true"></span>
+              Browser frame
+            </label>
+            <select id="frameTheme" aria-label="Browser frame theme" disabled>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </section>
 
-      <section class="export-box">
-        <div class="segmented export-scale" id="scaleButtons" role="group" aria-label="Export scale">
-          <button type="button" data-scale="1" class="active">1x</button>
-          <button type="button" data-scale="2">2x</button>
+        <section class="control-group last">
+          <h2>Canvas size</h2>
+          <div class="segmented aspect-grid" id="aspectButtons" role="group" aria-label="Aspect ratio">
+            <button type="button" data-aspect="auto" class="active">Auto</button>
+            <button type="button" data-aspect="16:9">16:9</button>
+            <button type="button" data-aspect="1:1">1:1</button>
+            <button type="button" data-aspect="4:5">4:5</button>
+            <button type="button" data-aspect="twitter">Twitter / X</button>
+            <button type="button" data-aspect="og">Open Graph</button>
+          </div>
+          <p class="dimensions" id="dimensions">—</p>
+        </section>
+      </div>
+
+      <section class="export-box" aria-label="Export">
+        <div class="export-head">
+          <span class="field-label" id="scaleLabel">Export size</span>
+          <div class="segmented export-scale" id="scaleButtons" role="group" aria-labelledby="scaleLabel">
+            <button type="button" data-scale="1" class="active">1x</button>
+            <button type="button" data-scale="2">2x</button>
+          </div>
         </div>
         <button class="primary-button" id="downloadButton" type="button">Download PNG</button>
-        <button class="secondary-button" id="copyButton" type="button">Copy image</button>
+        <button class="secondary-button" id="copyButton" type="button">Copy to clipboard</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </section>
     </aside>
@@ -160,7 +193,10 @@
       <div class="canvas-wrap">
         <canvas id="preview" width="1280" height="800"></canvas>
       </div>
-      <p class="stage-note">Your image never leaves this browser.</p>
+      <footer class="stage-footer">
+        <p><span class="privacy-dot" aria-hidden="true"></span>Nothing is uploaded — your image stays in this tab.</p>
+        <p class="stage-footer-right">PNG export, up to 2x</p>
+      </footer>
       <div class="drop-overlay" id="dropOverlay" aria-hidden="true">Drop image to replace</div>
     </section>
   </main>
