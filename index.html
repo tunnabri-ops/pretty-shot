@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Turn plain screenshots into polished images with gradient backgrounds, padding, rounded corners and shadows. Free, private and entirely in your browser.">
+  <meta name="description" content="Turn plain screenshots into polished images with gradient or photo backgrounds, a headline, padding, rounded corners and shadows. Free, private and entirely in your browser.">
   <title>Pretty Shot — Screenshot Beautifier</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -60,6 +60,48 @@
             <option value="lines">Diagonal lines</option>
           </select>
         </label>
+
+        <div class="bg-image-row">
+          <label class="secondary-button file-button" for="bgFileInput">Use my own background image</label>
+          <input id="bgFileInput" type="file" accept="image/*" hidden>
+          <button class="text-button" id="bgRemoveButton" type="button" hidden>Remove</button>
+        </div>
+        <p class="file-name" id="bgFileName" hidden></p>
+        <label class="slider-row">
+          <span>Background blur <output id="bgBlurValue">0px</output></span>
+          <input id="bgBlur" type="range" min="0" max="40" value="0" disabled>
+        </label>
+        <label class="slider-row">
+          <span>Background darken <output id="bgDarkenValue">0%</output></span>
+          <input id="bgDarken" type="range" min="0" max="85" value="0" disabled>
+        </label>
+      </section>
+
+      <section class="control-group">
+        <h2>Headline text</h2>
+        <label class="text-field">
+          <span>Text</span>
+          <textarea id="titleText" rows="2" placeholder="Add a headline above or below the screenshot"></textarea>
+        </label>
+        <div class="segmented cols-2" id="titlePositionButtons" role="group" aria-label="Text position">
+          <button type="button" data-position="above" class="active">Above</button>
+          <button type="button" data-position="below">Below</button>
+        </div>
+        <div class="segmented cols-3" id="titleAlignButtons" role="group" aria-label="Text alignment">
+          <button type="button" data-align="left">Left</button>
+          <button type="button" data-align="center" class="active">Center</button>
+          <button type="button" data-align="right">Right</button>
+        </div>
+        <div class="color-row text-style-row">
+          <label>
+            <span>Color</span>
+            <input id="titleColor" type="color" value="#ffffff">
+          </label>
+          <label class="angle-field">
+            <span>Size <output id="titleSizeValue">56px</output></span>
+            <input id="titleSize" type="range" min="24" max="120" value="56">
+          </label>
+        </div>
       </section>
 
       <section class="control-group">

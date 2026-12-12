@@ -8,6 +8,8 @@ Pretty Shot turns a plain screenshot into a polished image for social posts, pro
 
 - Drag and drop, paste from the clipboard, or browse for an image
 - 12 gradient presets, custom start/end colors and gradient angle
+- Your own background image, cover-fitted, with blur and darken sliders so the screenshot stays readable
+- Headline text above or below the screenshot, with size, color and alignment controls; long headlines wrap automatically
 - Dots, grid and diagonal-line background patterns
 - Padding, corner radius and shadow controls
 - Optional light or dark browser frame
@@ -42,6 +44,7 @@ node --test tests/core.test.mjs
 - Very large screenshots are normalized to a maximum dimension of 1600px before layout so exports stay manageable; 2x export is available when a larger file is needed.
 - Clipboard image copy depends on browser support and permission. PNG download works as the fallback.
 - Animated images are exported as a still PNG frame.
+- Background blur uses the canvas filter API, which older Safari versions ignore; the darken slider still works there. Picking a gradient preset or color switches back from a background image.
 
 ## License
 

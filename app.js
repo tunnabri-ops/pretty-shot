@@ -1,9 +1,14 @@
 import {
+  backgroundAdjust,
   computeLayout,
+  coverFit,
   exportDimensions,
   gradientEndpoints,
   radiusFor,
   shadowSettings,
+  textAnchorX,
+  textInset,
+  wrapText,
 } from './core.js';
 
 const PRESETS = [
@@ -29,6 +34,15 @@ const state = {
   colorEnd: '#ec4899',
   angle: 135,
   pattern: 'none',
+  backgroundImage: null,
+  backgroundBlur: 0,
+  backgroundDarken: 0,
+  titleText: '',
+  titlePosition: 'above',
+  titleAlign: 'center',
+  titleColor: '#ffffff',
+  titleSize: 56,
+  titleLines: [],
   padding: 96,
   radius: 24,
   shadow: 45,
@@ -52,6 +66,19 @@ const els = {
   angle: document.querySelector('#angle'),
   angleValue: document.querySelector('#angleValue'),
   pattern: document.querySelector('#pattern'),
+  bgFileInput: document.querySelector('#bgFileInput'),
+  bgRemoveButton: document.querySelector('#bgRemoveButton'),
+  bgFileName: document.querySelector('#bgFileName'),
+  bgBlur: document.querySelector('#bgBlur'),
+  bgBlurValue: document.querySelector('#bgBlurValue'),
+  bgDarken: document.querySelector('#bgDarken'),
+  bgDarkenValue: document.querySelector('#bgDarkenValue'),
+  titleText: document.querySelector('#titleText'),
+  titlePositionButtons: document.querySelector('#titlePositionButtons'),
+  titleAlignButtons: document.querySelector('#titleAlignButtons'),
+  titleColor: document.querySelector('#titleColor'),
+  titleSize: document.querySelector('#titleSize'),
+  titleSizeValue: document.querySelector('#titleSizeValue'),
   padding: document.querySelector('#padding'),
   paddingValue: document.querySelector('#paddingValue'),
   radius: document.querySelector('#radius'),
@@ -172,18 +199,62 @@ function drawBrowserBar(ctx, layout) {
   ctx.fillRect(content.x, content.y + barHeight - 1, content.width, 1);
 }
 
+function drawBackground(ctx, layout) {
+  if (!state.backgroundImage) {
+    const points = gradientEndpoints(layout.width, layout.height, state.angle);
+    const gradient = ctx.createLinearGradient(points.x1, points.y1, points.x2, points.y2);
+    gradient.addColorStop(0, state.colorStart);
+    gradient.addColorStop(1, state.colorEnd);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, layout.width, layout.height);
+    return;
+  }
+
+  const adjust = backgroundAdjust(state.backgroundBlur, state.backgroundDarken);
+  const rect = coverFit(
+    state.backgroundImage.naturalWidth || state.backgroundImage.width,
+    state.backgroundImage.naturalHeight || state.backgroundImage.height,
+    layout.width,
+    layout.height,
+    adjust.blur * 2,
+  );
+
+  ctx.save();
+  // Older Safari ignores ctx.filter; the darken overlay below still applies.
+  if (adjust.blur > 0) ctx.filter = `blur(${adjust.blur}px)`;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(state.backgroundImage, rect.x, rect.y, rect.width, rect.height);
+  ctx.restore();
+
+  if (adjust.darkenAlpha > 0) {
+    ctx.fillStyle = `rgba(0, 0, 0, ${adjust.darkenAlpha})`;
+    ctx.fillRect(0, 0, layout.width, layout.height);
+  }
+}
+
+function drawTitle(ctx, layout) {
+  if (!layout.text || state.titleLines.length === 0) return;
+
+  ctx.save();
+  ctx.fillStyle = state.titleColor;
+  ctx.font = `700 ${state.titleSize}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = state.titleAlign;
+  ctx.textBaseline = 'top';
+  const x = textAnchorX(state.titleAlign, layout.text.x, layout.text.width);
+  state.titleLines.forEach((line, index) => {
+    ctx.fillText(line, x, layout.text.linesY + index * layout.text.lineHeight);
+  });
+  ctx.restore();
+}
+
 function draw(ctx, layout, scale) {
   ctx.save();
   ctx.scale(scale, scale);
 
-  const points = gradientEndpoints(layout.width, layout.height, state.angle);
-  const gradient = ctx.createLinearGradient(points.x1, points.y1, points.x2, points.y2);
-  gradient.addColorStop(0, state.colorStart);
-  gradient.addColorStop(1, state.colorEnd);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, layout.width, layout.height);
-
+  drawBackground(ctx, layout);
   drawPattern(ctx, layout);
+  drawTitle(ctx, layout);
 
   const radius = radiusFor(layout.content.width, state.radius);
   const shadow = shadowSettings(state.shadow);
@@ -245,14 +316,44 @@ function draw(ctx, layout, scale) {
   ctx.restore();
 }
 
+const measureCanvas = document.createElement('canvas');
+
+function wrapTitle(maxWidth) {
+  const ctx = measureCanvas.getContext('2d');
+  ctx.font = `700 ${state.titleSize}px Inter, system-ui, sans-serif`;
+  return wrapText(state.titleText, maxWidth, (value) => ctx.measureText(value).width);
+}
+
 function currentLayout() {
-  return computeLayout({
+  const base = {
     imageWidth: state.imageWidth,
     imageHeight: state.imageHeight,
     padding: state.padding,
     aspect: state.aspect,
     frame: state.browserFrame,
-  });
+  };
+
+  if (!state.titleText.trim()) {
+    state.titleLines = [];
+    return computeLayout(base);
+  }
+
+  let layout = computeLayout(base);
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const textWidth = layout.width - textInset(state.padding, layout.width) * 2;
+    state.titleLines = wrapTitle(textWidth);
+    const next = computeLayout({
+      ...base,
+      text: {
+        position: state.titlePosition,
+        fontSize: state.titleSize,
+        lineCount: state.titleLines.length,
+      },
+    });
+    layout = next;
+    if (!next.text || Math.abs(next.text.width - textWidth) < 1) break;
+  }
+  return layout;
 }
 
 function render() {
@@ -393,6 +494,42 @@ async function loadFile(file) {
   }
 }
 
+async function loadBackgroundFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    setStatus('Please choose an image file for the background.');
+    return;
+  }
+
+  const url = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    state.backgroundImage = image;
+    els.bgFileName.textContent = file.name || 'Background image';
+    els.bgFileName.hidden = false;
+    els.bgRemoveButton.hidden = false;
+    els.bgBlur.disabled = false;
+    els.bgDarken.disabled = false;
+    clearActiveSwatch();
+    render();
+    setStatus('Background image loaded.');
+  } catch {
+    setStatus('That background image could not be opened.');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function clearBackgroundImage() {
+  if (!state.backgroundImage) return;
+  state.backgroundImage = null;
+  els.bgFileName.hidden = true;
+  els.bgRemoveButton.hidden = true;
+  els.bgBlur.disabled = true;
+  els.bgDarken.disabled = true;
+}
+
 function buildSwatches() {
   PRESETS.forEach(([name, start, end, angle], index) => {
     const button = document.createElement('button');
@@ -402,6 +539,7 @@ function buildSwatches() {
     button.setAttribute('aria-label', `${name} gradient`);
     button.style.background = `linear-gradient(${angle}deg, ${start}, ${end})`;
     button.addEventListener('click', () => {
+      clearBackgroundImage();
       state.colorStart = start;
       state.colorEnd = end;
       state.angle = angle;
@@ -487,12 +625,14 @@ els.fileInput.addEventListener('change', () => {
 els.sampleButton.addEventListener('click', useSample);
 
 els.colorStart.addEventListener('input', () => {
+  clearBackgroundImage();
   state.colorStart = els.colorStart.value;
   clearActiveSwatch();
   render();
 });
 
 els.colorEnd.addEventListener('input', () => {
+  clearBackgroundImage();
   state.colorEnd = els.colorEnd.value;
   clearActiveSwatch();
   render();
@@ -536,6 +676,53 @@ els.browserFrame.addEventListener('change', () => {
 
 els.frameTheme.addEventListener('change', () => {
   state.frameTheme = els.frameTheme.value;
+  render();
+});
+
+els.bgFileInput.addEventListener('change', () => {
+  loadBackgroundFile(els.bgFileInput.files[0]);
+  els.bgFileInput.value = '';
+});
+
+els.bgRemoveButton.addEventListener('click', () => {
+  clearBackgroundImage();
+  render();
+  setStatus('Background image removed.');
+});
+
+els.bgBlur.addEventListener('input', () => {
+  state.backgroundBlur = Number(els.bgBlur.value);
+  els.bgBlurValue.textContent = `${state.backgroundBlur}px`;
+  render();
+});
+
+els.bgDarken.addEventListener('input', () => {
+  state.backgroundDarken = Number(els.bgDarken.value);
+  els.bgDarkenValue.textContent = `${state.backgroundDarken}%`;
+  render();
+});
+
+els.titleText.addEventListener('input', () => {
+  state.titleText = els.titleText.value;
+  render();
+});
+
+bindSegmented(els.titlePositionButtons, 'position', (value) => {
+  state.titlePosition = value;
+});
+
+bindSegmented(els.titleAlignButtons, 'align', (value) => {
+  state.titleAlign = value;
+});
+
+els.titleColor.addEventListener('input', () => {
+  state.titleColor = els.titleColor.value;
+  render();
+});
+
+els.titleSize.addEventListener('input', () => {
+  state.titleSize = Number(els.titleSize.value);
+  els.titleSizeValue.textContent = `${state.titleSize}px`;
   render();
 });
 

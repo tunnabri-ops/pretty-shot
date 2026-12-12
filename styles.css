@@ -285,6 +285,53 @@ select {
 
 .aspect-grid { grid-template-columns: repeat(3, 1fr); }
 .export-scale { grid-template-columns: 1fr 1fr; }
+.cols-2 { grid-template-columns: 1fr 1fr; margin-bottom: 8px; }
+.cols-3 { grid-template-columns: repeat(3, 1fr); margin-bottom: 14px; }
+
+.bg-image-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 4px;
+}
+
+.file-button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.slider-row input:disabled { opacity: .45; }
+
+.text-field {
+  display: grid;
+  gap: 7px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.text-field textarea {
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  resize: vertical;
+}
+
+.text-field textarea:focus {
+  border-color: var(--accent);
+  outline: 2px solid #e0e7ff;
+}
+
+.text-style-row { grid-template-columns: 58px 1fr; }
 
 .segmented button {
   min-height: 36px;
